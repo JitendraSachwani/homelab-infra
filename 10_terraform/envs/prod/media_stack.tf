@@ -13,6 +13,7 @@ module "media_stack" {
 
   cores     = 4
   memory_mb = 6144
+  disk_gb   = 40
 
   cloud_init_file_id = proxmox_virtual_environment_file.cloud_init_file.id
   import_disk_id     = proxmox_virtual_environment_download_file.ubuntu_22_jammy_qcow2.id
