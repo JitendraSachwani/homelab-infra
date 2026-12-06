@@ -13,7 +13,7 @@ locals {
 
   all_hosts = concat(
     local.single_hosts,
-    [module.cloud_gateway.gateway_host],
+    # [module.cloud_gateway.gateway_host],
     values(module.databases),
     values(module.market_diaries)
   )
