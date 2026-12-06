@@ -160,7 +160,8 @@ resource "oci_core_instance" "gateway" {
   }
 
   source_details {
-    source_id   = local.gateway_image_ocid
-    source_type = "image"
+    source_id               = local.gateway_image_ocid
+    source_type             = "image"
+    boot_volume_size_in_gbs = 50
   }
 }
