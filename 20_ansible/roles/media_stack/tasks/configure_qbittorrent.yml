@@ -11,7 +11,7 @@
 
 - name: Stop qBittorrent
   command:
-    cmd: docker compose stop qbittorrent
+    cmd: docker compose stop -t 60 qbittorrent
     chdir: "{{ media_stack_dir }}"
 
 - name: Configure qBittorrent API key
