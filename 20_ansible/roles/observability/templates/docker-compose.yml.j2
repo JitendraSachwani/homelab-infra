@@ -1,0 +1,12 @@
+services:
+  victorialogs:
+    image: {{ victorialogs_image }}
+    container_name: victorialogs
+    restart: unless-stopped
+    ports:
+      - "{{ victorialogs_port }}:{{ victorialogs_port }}"
+    command:
+      - "-storageDataPath=/victoria-logs-data"
+      - "-retentionPeriod={{ victorialogs_retention }}"
+    volumes:
+      - ./victorialogs_data:/victoria-logs-data

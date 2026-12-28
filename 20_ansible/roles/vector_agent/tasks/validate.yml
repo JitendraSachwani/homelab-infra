@@ -1,0 +1,11 @@
+- name: Verify Vector service is active
+  ansible.builtin.systemd:
+    name: vector
+  register: vector_service_status
+  failed_when: vector_service_status.status.ActiveState != "active"
+
+- name: Verify VictoriaLogs endpoint is reachable from agent
+  ansible.builtin.uri:
+    url: "http://{{ victorialogs_host }}:{{ victorialogs_port }}/health"
+    status_code: 200
+    timeout: 15

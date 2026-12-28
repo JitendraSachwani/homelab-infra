@@ -1,0 +1,10 @@
+- name: Ensure observability directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - "{{ observability_root }}"
+    - "{{ observability_root }}/victorialogs_data"

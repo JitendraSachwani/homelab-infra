@@ -1,0 +1,6 @@
+observability_root: /opt/observability
+
+# VictoriaLogs
+victorialogs_image: victoriametrics/victoria-logs:latest
+victorialogs_port: 9428
+victorialogs_retention: "30d"

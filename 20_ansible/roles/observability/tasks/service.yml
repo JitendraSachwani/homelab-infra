@@ -1,0 +1,6 @@
+- name: Start observability stack
+  ansible.builtin.command:
+    cmd: docker compose up -d
+    chdir: "{{ observability_root }}"
+  register: observability_compose_up
+  changed_when: "'Started' in observability_compose_up.stderr or 'Created' in observability_compose_up.stderr or 'Recreated' in observability_compose_up.stderr"

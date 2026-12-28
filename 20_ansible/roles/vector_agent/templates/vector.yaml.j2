@@ -1,0 +1,45 @@
+sources:
+  journald:
+    type: journald
+{% if vector_collect_docker %}
+  docker_logs:
+    type: docker_logs
+{% if vector_exclude_containers | length > 0 %}
+    exclude_containers:
+{% for container in vector_exclude_containers %}
+      - {{ container }}
+{% endfor %}
+{% endif %}
+{% endif %}
+
+transforms:
+  normalize:
+    type: remap
+    inputs:
+      - journald
+{% if vector_collect_docker %}
+      - docker_logs
+{% endif %}
+    source: |
+      .host = "{{ inventory_hostname }}"
+      if exists(.container_name) {
+        .source_type = "docker"
+        .service = to_string(.container_name) ?? "unknown"
+      } else {
+        .source_type = "journald"
+        .service = to_string(._SYSTEMD_UNIT ?? .SYSLOG_IDENTIFIER ?? "system") ?? "system"
+      }
+
+sinks:
+  victorialogs:
+    type: http
+    inputs:
+      - normalize
+    uri: "{{ victorialogs_insert_url }}"
+    compression: gzip
+    encoding:
+      codec: json
+    framing:
+      method: newline_delimited
+    healthcheck:
+      enabled: false

@@ -1,0 +1,38 @@
+- name: Add Vector apt repository
+  ansible.builtin.include_role:
+    name: apt_repo
+  vars:
+    apt_repo_name: vector
+    apt_repo_key_url: "{{ vector_apt_key_url }}"
+    apt_repo_repo_line: "{{ vector_apt_repo_line }}"
+
+- name: Install Vector
+  ansible.builtin.apt:
+    name: vector
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Check whether Docker socket exists
+  ansible.builtin.stat:
+    path: /var/run/docker.sock
+  register: vector_docker_sock
+
+- name: Set Vector Docker collection fact
+  ansible.builtin.set_fact:
+    vector_collect_docker: "{{ vector_docker_sock.stat.exists }}"
+
+- name: Grant vector user access to journald
+  ansible.builtin.user:
+    name: vector
+    groups: systemd-journal
+    append: true
+  notify: Restart Vector
+
+- name: Grant vector user access to Docker socket
+  ansible.builtin.user:
+    name: vector
+    groups: docker
+    append: true
+  when: vector_collect_docker
+  notify: Restart Vector

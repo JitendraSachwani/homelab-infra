@@ -1,0 +1,11 @@
+- name: Verify VictoriaLogs port is listening
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: "{{ victorialogs_port }}"
+    timeout: 30
+
+- name: Verify VictoriaLogs health endpoint responds
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ victorialogs_port }}/health"
+    status_code: 200
+    timeout: 15

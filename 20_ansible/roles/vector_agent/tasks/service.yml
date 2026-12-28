@@ -1,0 +1,5 @@
+- name: Ensure Vector service is enabled and running
+  ansible.builtin.systemd:
+    name: vector
+    enabled: true
+    state: started

@@ -14,6 +14,7 @@ module "observability_01" {
 
   cores     = 2
   memory_mb = 2048
+  disk_gb   = 50
 
   cloud_init_file_id = proxmox_virtual_environment_file.cloud_init_file.id
   import_disk_id     = proxmox_virtual_environment_download_file.ubuntu_22_jammy_qcow2.id
