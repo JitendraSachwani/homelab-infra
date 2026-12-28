@@ -27,9 +27,15 @@
     filename: "{{ apt_repo_name }}"
     state: present
     update_cache: false
+  register: apt_repo_added
+
+- name: Refresh apt cache for changed {{ apt_repo_name }} repository
+  ansible.builtin.apt:
+    update_cache: true
+  when: apt_repo_update_cache and apt_repo_added.changed
 
 - name: Update apt cache
   ansible.builtin.apt:
     update_cache: true
     cache_valid_time: 3600
-  when: apt_repo_update_cache
+  when: apt_repo_update_cache and not apt_repo_added.changed

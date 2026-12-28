@@ -5,11 +5,6 @@
     apt_repo_name: vector
     apt_repo_key_url: "{{ vector_apt_key_url }}"
     apt_repo_repo_line: "{{ vector_apt_repo_line }}"
-    apt_repo_update_cache: false
-
-- name: Refresh apt cache for Vector repository
-  ansible.builtin.apt:
-    update_cache: true
 
 - name: Install Vector
   ansible.builtin.apt:
