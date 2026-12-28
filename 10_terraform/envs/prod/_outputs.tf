@@ -7,7 +7,6 @@ locals {
     module.media_stack,
     module.proj_mgmt,
 
-    module.docs_01,
     module.observability_01,
   ]
 

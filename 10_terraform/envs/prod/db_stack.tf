@@ -6,7 +6,7 @@ locals {
       role      = "db_redis"
       ip        = "10.0.2.0/16"
       cores     = 1
-      memory_mb = 512
+      memory_mb = 1024
       disk_gb   = 10
     }
 

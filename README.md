@@ -4,6 +4,36 @@ Infrastructure-as-Code for bootstrapping and managing my ODROID H4 homelab (Prox
 
 ---
 
+## Current VMs
+
+### Proxmox
+
+| Name                      | VMID  | IP       | CPU / RAM       | Disk       | Services                                      |
+| ------------------------- | ----- | -------- | --------------- | ---------- | --------------------------------------------- |
+| `prod-infra-ctrl-01`      | 10101 | 10.0.1.1 | 4c / 4 GB       | —          | IaC controller (`terraform`, `ansible`)       |
+| `prod-ci-runner-01`       | 10201 | 10.0.1.2 | 2c / 2 GB       | 20 GB      | GitHub Actions runner                         |
+| `prod-core-nas-01`        | 10301 | 10.0.1.3 | 4c / 16 GB      | 20 GB      | NAS                                           |
+| `prod-core-networking-01` | 10401 | 10.0.1.4 | 2c / 2 GB       | 20 GB      | [Pi-hole](http://10.0.1.4:8080/admin), Caddy, Newt                                                                                                                               |
+| `prod-core-stack-01`      | 10501 | 10.0.1.5 | 2c / 2 GB       | 20 GB      | [Vaultwarden](http://10.0.1.5:8222), [n8n](http://10.0.1.5:5678), [Mealie](http://10.0.1.5:9000)                                                                               |
+| `prod-redis-01`           | 20001 | 10.0.2.0 | 1c / 1 GB         | 10 GB      | Redis                                                                                                                                                                            |
+| `prod-mysql-01`           | 20101 | 10.0.2.1 | 2c / 2 GB       | 50 GB      | MySQL                                                                                                                                                                            |
+| `prod-postgres-01`        | 20201 | 10.0.2.2 | 2c / 2 GB       | 50 GB      | PostgreSQL                                                                                                                                                                       |
+| `prod-mongo-01`           | 20301 | 10.0.2.3 | 2c / 2 GB       | 50 GB      | MongoDB                                                                                                                                                                          |
+| `prod-observability-01`   | 30001 | 10.0.3.0 | 2c / 2 GB       | 20 GB      | Observability                                                                                                                                                                    |
+| `prod-media-stack-01`     | 50001 | 10.0.5.0 | 4c / 6 GB       | 40 GB      | [Radarr](http://10.0.5.0:7878), [Sonarr](http://10.0.5.0:8989), [Lidarr](http://10.0.5.0:8686), [Prowlarr](http://10.0.5.0:9696), [qBittorrent](http://10.0.5.0:8080)         |
+| `prod-proj-mgmt-01`       | 60001 | 10.0.6.0 | 2c / 4 GB       | 20 GB      | [Plane](http://10.0.6.0:8080)                                                                                                                                                    |
+| **Total (12 VMs)**        | —     | —        | **29c / 45 GB**   | **320 GB** | —                                                                                                                                                                              |
+
+<sub>All Proxmox VMs use `/16` with gateway `10.0.0.1`; `20 GB` is the `proxmox_vm` module default where not overridden. Disk total excludes `prod-infra-ctrl-01` (size set by template). Service links target LAN IPs.</sub>
+
+### Oracle Cloud (OCI)
+
+| Name                    | Shape                 | IP     | CPU / RAM     | Disk  | Services                                                      |
+| ----------------------- | --------------------- | ------ | ------------- | ----- | ------------------------------------------------------------- |
+| `prod-cloud-gateway-01` | `VM.Standard.A1.Flex` | Public | 1 OCPU / 6 GB | 50 GB | [Pangolin](https://pangolin.localserver.stream), Gerbil, Traefik |
+
+---
+
 ## High Level Architecture
 
 - Host OS: Proxmox VE 9.x

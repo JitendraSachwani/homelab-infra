@@ -1,4 +1,4 @@
-redis_bind: 127.0.0.1
+redis_bind: "127.0.0.1 {{ ansible_host }}"
 redis_port: 6379
-redis_maxmemory: "256mb"
+redis_maxmemory: "512mb"
 redis_maxmemory_policy: allkeys-lru
