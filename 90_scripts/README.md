@@ -27,3 +27,5 @@ Manual usage defaults to `all` and requires confirmation:
 Manual deploys fail when the Git working tree is dirty.
 
 CI usage runs with `CI_MODE=true` through an SSH forced command and passes the requested phase and commit SHA through `SSH_ORIGINAL_COMMAND`.
+
+For the full CI/CD flow, SSH trigger setup, and troubleshooting notes, see [`99_docs/deployment.md`](../99_docs/deployment.md).

@@ -1,103 +1,38 @@
 # Homelab Infra
 
-Infrastructure-as-Code for my Proxmox-based homelab running on ODROID H4 with Proxmox VE 9.x.
-
-This repository bootstraps Proxmox and manages the infrastructure lifecycle using Terraform and Ansible.
+Infrastructure-as-Code for bootstrapping and managing my ODROID H4 homelab (Proxmox VE 9.x) with Terraform and Ansible.
 
 ---
 
 ## High Level Architecture
 
-- Host OS: Proxmox VE 9.x  
-- Storage: BTRFS with subvolumes for VMs, LXCs, and ISOs  
-- Dedicated disks: SSD for SLOG and scratch  
-- IaC controller: Ubuntu VM running Terraform and Ansible  
-- VMs and LXCs: Defined and managed under `terraform/`  
-  - VM definitions: `terraform/modules/proxmox-vm`
-  - LXC definitions: `terraform/modules/proxmox-lxc`
-  - Environment-specific resources: `terraform/envs/dev` and `terraform/envs/prod`
+- Host OS: Proxmox VE 9.x
+- Storage: BTRFS with subvolumes for VMs, LXCs, and ISOs
+- Dedicated disks: SSD for SLOG and scratch
+- IaC controller: Ubuntu VM running Terraform and Ansible
+- VMs, LXCs, and cloud gateway: Defined and managed under `10_terraform/`
+  - Proxmox VM definitions: `10_terraform/modules/proxmox_vm`
+  - Proxmox LXC definitions: `10_terraform/modules/proxmox_lxc`
+  - Oracle Cloud gateway: `10_terraform/modules/oracle_cloud`
+  - Environment-specific resources: `10_terraform/envs/prod`
 
 ---
 
-## Bootstrap Phase
+## Repository Structure
 
-#### Pre-install Requirement
----
-Before installing Proxmox, replace any environment- or hardware-specific variables in:
-
-- `bootstrap/auto-install-answer.toml`
-- `bootstrap/first-boot.sh`
-- `bootstrap/create-iac-controller.sh`
-
-This includes (but is not limited to):
-
-- Disk IDs (`/dev/disk/by-id/...`)
-- Storage names
-- Network bridges
-- VM / LXC resource defaults
-
-**Note:** Always use the correct disk IDs obtained from the installer shell to avoid accidental data loss.
+- [`00_bootstrap/`](./00_bootstrap/README.md) — One-time Proxmox auto-install ISO and first-boot setup
+- [`10_terraform/`](./10_terraform/README.md) — Infrastructure lifecycle, sizing, placement, and conventions
+- [`20_ansible/`](./20_ansible/README.md) — OS configuration, services, and validation
+- [`90_scripts/`](./90_scripts/README.md) — Helper wrapper scripts for Terraform and Ansible workflows
+- `99_docs/` — Architecture notes, decisions, and [deployment guide](./99_docs/deployment.md)
+- [`CONTEXT.md`](./CONTEXT.md) — Working rules and repository conventions
 
 ---
 
-### Proxmox Bootstrap
----
+## Workflow
 
-The bootstrap process creates a fully unattended Proxmox installation using a custom auto-install ISO.
-
-Steps:
-
-1. Download the official Proxmox VE 9.1+ ISO.
-2. Use the Proxmox Auto Install Assistant to generate a custom ISO:
-   - Provide `bootstrap/auto-install-answer.toml` as the answers file.
-   - Attach `bootstrap/first-boot.sh` as the first-boot script.
-3. Boot the ODROID H4 using the generated `pve_auto.iso`.
-4. Proxmox installs automatically and executes the first-boot logic.
-
-During bootstrap, the system:
-
-- Runs Proxmox auto installation
-- Partitions disks
-- Creates BTRFS subvolumes
-- Configures Proxmox storage
-- Creates initial VM templates
-- Creates the IaC controller VM
-
----
-
-## Infrastructure Lifecycle
-
-After bootstrap, all infrastructure changes are managed from the **IaC controller VM**.
-
-Terraform manages:
-
-- Virtual machines
-- Containers (LXCs)
-- Network primitives
-- Resource sizing and placement
-
-Ansible manages:
-
-- Base operating system configuration
-- Security hardening
-- Monitoring agents
-- Proxmox host and guest configuration
-
-Terraform is used for **creation and lifecycle**, while Ansible is used for **configuration and state enforcement**.
-
----
-
-## Environments
-
-Environments are separated by directories, not by branches.
-
-- `dev` – experimental and sandbox workloads
-- `prod` – stable workloads
-
-Each environment has:
-
-- Its own Terraform state
-- Its own variable definitions
-- Its own Ansible inventory
-
-This ensures isolation while keeping infrastructure definitions shared and reusable.
+1. **Bootstrap** — One-time Proxmox VE 9 auto-install ISO that sets up storage, templates, and the IaC controller VM. See [`00_bootstrap/README.md`](./00_bootstrap/README.md).
+2. **Deploy** — Pushes to `master` run [`.github/workflows/ci_deploy.yml`](./.github/workflows/ci_deploy.yml) on a self-hosted runner, which triggers [`90_scripts/deploy_prod.sh`](./90_scripts/deploy_prod.sh) on the IaC controller (`10.0.1.1`) via SSH forced command. See [`99_docs/deployment.md`](./99_docs/deployment.md) for the full CI/CD flow and manual deploy guide.
+   - **Terraform** creates/updates infrastructure lifecycle (VMs, LXCs, networking, cloud gateway).
+   - **Ansible** generates inventory from Terraform outputs, then configures and validates services.
+3. **Environments** — Isolated by directory (`10_terraform/envs/<env>`), not branches; separate state, variables, and inventory per environment (currently `prod` only).

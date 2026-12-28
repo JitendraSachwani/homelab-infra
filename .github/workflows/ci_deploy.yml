@@ -6,15 +6,10 @@ on:
   pull_request:
     branches: [master]
   workflow_dispatch:
-    inputs:
-      environment:
-        description: "Environment to deploy"
-        required: true
-        default: prod
 
 jobs:
   validate:
-    if: github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'push'
+    if: github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: [self-hosted, linux, prod]
 
     steps:
@@ -34,7 +29,7 @@ jobs:
 
   terraform:
     needs: validate
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: [self-hosted, linux, prod]
 
     concurrency:
@@ -58,7 +53,7 @@ jobs:
 
   ansible_deploy:
     needs: terraform
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: [self-hosted, linux, prod]
 
     concurrency:
