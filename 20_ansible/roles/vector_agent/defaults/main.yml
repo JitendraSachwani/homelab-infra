@@ -1,5 +1,5 @@
 vector_config_path: /etc/vector/vector.yaml
-vector_apt_key_url: https://keys.datadoghq.com/DATADOG_APT_KEY_CURRENT.public
+vector_apt_key_url: https://install.datadoghq.com/vector/keys/vector-packages.asc
 vector_apt_repo_line: https://apt.vector.dev/ stable vector-0
 
 victorialogs_host: "{{ hostvars[groups['observability'][0]].ansible_host if ('observability' in groups and groups['observability'] | length > 0) else '10.0.3.0' }}"

@@ -9,14 +9,20 @@
     url: "{{ apt_repo_key_url }}"
     dest: "/tmp/{{ apt_repo_name }}.asc"
     mode: "0644"
+  register: apt_repo_key_download
+
+- name: Check {{ apt_repo_name }} binary keyring
+  ansible.builtin.stat:
+    path: "/etc/apt/keyrings/{{ apt_repo_name }}.gpg"
+  register: apt_repo_keyring_stat
 
 - name: Convert {{ apt_repo_name }} GPG key to binary keyring
   ansible.builtin.command:
     cmd: >
-      gpg --dearmor
+      gpg --dearmor --yes
       -o /etc/apt/keyrings/{{ apt_repo_name }}.gpg
       /tmp/{{ apt_repo_name }}.asc
-    creates: "/etc/apt/keyrings/{{ apt_repo_name }}.gpg"
+  when: apt_repo_key_download.changed or not apt_repo_keyring_stat.stat.exists
 
 - name: Add {{ apt_repo_name }} apt repository
   ansible.builtin.apt_repository:
@@ -32,10 +38,10 @@
 - name: Refresh apt cache for changed {{ apt_repo_name }} repository
   ansible.builtin.apt:
     update_cache: true
-  when: apt_repo_update_cache and apt_repo_added.changed
+  when: apt_repo_update_cache and (apt_repo_added.changed or apt_repo_key_download.changed)
 
 - name: Update apt cache
   ansible.builtin.apt:
     update_cache: true
     cache_valid_time: 3600
-  when: apt_repo_update_cache and not apt_repo_added.changed
+  when: apt_repo_update_cache and not (apt_repo_added.changed or apt_repo_key_download.changed)
