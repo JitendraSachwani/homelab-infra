@@ -27,7 +27,13 @@ transforms:
         .service = to_string(.container_name) ?? "unknown"
       } else {
         .source_type = "journald"
-        .service = to_string(._SYSTEMD_UNIT ?? .SYSLOG_IDENTIFIER ?? "system") ?? "system"
+        if is_string(._SYSTEMD_UNIT) {
+          .service = ._SYSTEMD_UNIT
+        } else if is_string(.SYSLOG_IDENTIFIER) {
+          .service = .SYSLOG_IDENTIFIER
+        } else {
+          .service = "system"
+        }
       }
 
 sinks:
