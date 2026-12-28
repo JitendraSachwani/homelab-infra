@@ -9,6 +9,7 @@
     url: "{{ apt_repo_key_url }}"
     dest: "/tmp/{{ apt_repo_name }}.asc"
     mode: "0644"
+    force: true
 
 - name: Dearmor {{ apt_repo_name }} GPG key to temp file
   ansible.builtin.command:

@@ -6,18 +6,6 @@
     apt_repo_key_url: "{{ vector_apt_key_url }}"
     apt_repo_repo_line: "{{ vector_apt_repo_line }}"
 
-- name: Check if Vector is already installed
-  ansible.builtin.command:
-    cmd: dpkg-query -W -f='${Status}' vector
-  register: vector_pkg_check
-  changed_when: false
-  failed_when: false
-
-- name: Refresh apt cache for Vector installation
-  ansible.builtin.apt:
-    update_cache: true
-  when: "'install ok installed' not in vector_pkg_check.stdout"
-
 - name: Install Vector
   ansible.builtin.apt:
     name: vector
