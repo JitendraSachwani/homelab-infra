@@ -86,6 +86,23 @@
     - not pihole_binary_stat.stat.exists
     - process_status.stdout_lines is defined
 
+- name: Check for PiHole updates
+  ansible.builtin.command: pihole -up --check-only
+  environment: "{{ {'PIHOLE_SKIP_OS_CHECK': 'true'} if ansible_os_family == 'RedHat' else {} }}"
+  register: pihole_update_check
+  changed_when: false
+  when:
+    - pihole_binary_stat.stat.exists
+    - pihole_upgrade | bool
+
+- name: Display PiHole update check
+  ansible.builtin.debug:
+    var: pihole_update_check.stdout_lines
+  when:
+    - pihole_binary_stat.stat.exists
+    - pihole_upgrade | bool
+    - pihole_update_check.stdout_lines is defined
+
 - name: Update PiHole to latest
   ansible.builtin.command: pihole -up
   environment: "{{ {'PIHOLE_SKIP_OS_CHECK': 'true'} if ansible_os_family == 'RedHat' else {} }}"
@@ -94,6 +111,7 @@
   when:
     - pihole_binary_stat.stat.exists
     - pihole_upgrade | bool
+    - "'Everything is up to date!' not in (pihole_update_check.stdout | default(''))"
 
 - name: Display PiHole update process
   ansible.builtin.debug:
