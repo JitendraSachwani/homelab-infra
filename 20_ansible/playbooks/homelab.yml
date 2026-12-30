@@ -6,54 +6,60 @@
 # It configures all infrastructure created by Terraform.
 # ============================================================
 
-# ---------------------------------------------------------------
+# ------------------------------------------------------------
+# Shared Baseline (parallel across hosts)
+# ------------------------------------------------------------
+- name: Configure Base (common)
+  hosts: localhost:ci_runner:cloud_gateway:networking:core_stack:observability:proj_mgmt:media_stack
+  become: true
+  roles:
+    - common
+
+- name: Configure Docker
+  hosts: ci_runner:cloud_gateway:core_stack:observability:proj_mgmt:media_stack
+  become: true
+  roles:
+    - docker
+
+# ------------------------------------------------------------
 # IaC Controller (LOCALHOST)
-# ---------------------------------------------------------------
+# ------------------------------------------------------------
 - name: Configure IaC Controller
   hosts: localhost
   become: true
-
   roles:
-    - common
     - iac_controller
 
-# ---------------------------------------------------------------
+# ------------------------------------------------------------
 # Core Stack
-# ---------------------------------------------------------------
+# ------------------------------------------------------------
 - name: Configure CI Runners
   hosts: ci_runner
   become: true
   roles:
-    - common
-    - docker
     - ci_runner
 
 - name: Configure Cloud Gateway
   hosts: cloud_gateway
   become: true
   roles:
-    - common
-    - docker
     - cloud_gateway
 
 - name: Configure Networking Services
   hosts: networking
   become: true
   roles:
-    - common
     - networking
 
 - name: Configure Core Stack
   hosts: core_stack
   become: true
   roles:
-    - common
-    - docker
     - core_stack
 
-# ---------------------------------------------------------------
+# ------------------------------------------------------------
 # Databases
-# ---------------------------------------------------------------
+# ------------------------------------------------------------
 - name: Configure Redis
   hosts: db_redis
   become: true
@@ -78,43 +84,36 @@
   roles:
     - db_mongo
 
-# ---------------------------------------------------------------
+# ------------------------------------------------------------
 # Observability Stack
-# ---------------------------------------------------------------
+# ------------------------------------------------------------
 - name: Configure Observability Node
   hosts: observability
   become: true
   roles:
-    - common
-    - docker
     - observability
 
-# ---------------------------------------------------------------
+# ------------------------------------------------------------
 # Project Management
-# ---------------------------------------------------------------
+# ------------------------------------------------------------
 - name: Configure Project Management
   hosts: proj_mgmt
   become: true
   roles:
-    - common
-    - docker
     - proj_mgmt
 
-# ---------------------------------------------------------------
+# ------------------------------------------------------------
 # Media Stack
-# ---------------------------------------------------------------
-
+# ------------------------------------------------------------
 - name: Configure Media Stack
   hosts: media_stack
   become: true
   roles:
-    - common
-    - docker
     - media_stack
 
-# ---------------------------------------------------------------
+# ------------------------------------------------------------
 # Market Diaries Rendering Cluster
-# ---------------------------------------------------------------
+# ------------------------------------------------------------
 # - name: Configure Market Diaries Storage Node
 #   hosts: market_diaries_storage
 #   become: true
