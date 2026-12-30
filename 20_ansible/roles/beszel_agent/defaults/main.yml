@@ -1,0 +1,18 @@
+beszel_agent_user: beszel
+beszel_agent_group: beszel
+beszel_agent_bin: /usr/local/bin/beszel-agent
+beszel_agent_data_dir: /var/lib/beszel-agent
+beszel_agent_env_file: /etc/beszel-agent.env
+beszel_agent_arch_map:
+  x86_64: amd64
+  aarch64: arm64
+beszel_agent_download_url: "https://github.com/henrygd/beszel/releases/latest/download/beszel-agent_linux_{{ beszel_agent_arch_map[ansible_architecture] }}.tar.gz"
+
+beszel_hub_host: "{{ hostvars[groups['observability'][0]].ansible_host if ('observability' in groups and groups['observability'] | length > 0) else '10.0.3.0' }}"
+beszel_hub_port: 8090
+beszel_hub_url: "http://{{ beszel_hub_host }}:{{ beszel_hub_port }}"
+beszel_system_name: "{{ inventory_hostname }}"
+
+# Secret files on the IaC controller (gitignored)
+beszel_key_file: "{{ playbook_dir }}/../../keys/beszel_key"
+beszel_token_file: "{{ playbook_dir }}/../../keys/beszel_token"

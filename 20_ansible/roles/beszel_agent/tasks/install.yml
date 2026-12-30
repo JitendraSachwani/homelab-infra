@@ -1,0 +1,81 @@
+- name: Create beszel system group
+  ansible.builtin.group:
+    name: "{{ beszel_agent_group }}"
+    system: true
+    state: present
+
+- name: Create beszel system user
+  ansible.builtin.user:
+    name: "{{ beszel_agent_user }}"
+    group: "{{ beszel_agent_group }}"
+    home: "{{ beszel_agent_data_dir }}"
+    create_home: true
+    shell: /usr/sbin/nologin
+    system: true
+    state: present
+
+- name: Ensure beszel agent data directory exists
+  ansible.builtin.file:
+    path: "{{ beszel_agent_data_dir }}"
+    state: directory
+    owner: "{{ beszel_agent_user }}"
+    group: "{{ beszel_agent_group }}"
+    mode: "0750"
+
+- name: Check whether Docker socket exists
+  ansible.builtin.stat:
+    path: /var/run/docker.sock
+  register: beszel_docker_sock
+
+- name: Grant beszel user access to Docker socket
+  ansible.builtin.user:
+    name: "{{ beszel_agent_user }}"
+    groups: docker
+    append: true
+  when: beszel_docker_sock.stat.exists
+  notify: Restart beszel-agent
+
+- name: Check if beszel-agent binary exists
+  ansible.builtin.stat:
+    path: "{{ beszel_agent_bin }}"
+  register: beszel_agent_bin_stat
+
+- name: Create temporary extraction directory for beszel-agent
+  ansible.builtin.file:
+    path: /tmp/beszel-agent
+    state: directory
+    mode: "0755"
+  when: not beszel_agent_bin_stat.stat.exists
+
+- name: Download beszel-agent release archive
+  ansible.builtin.get_url:
+    url: "{{ beszel_agent_download_url }}"
+    dest: /tmp/beszel-agent/beszel-agent.tar.gz
+    mode: "0644"
+  when: not beszel_agent_bin_stat.stat.exists
+
+- name: Extract beszel-agent binary
+  ansible.builtin.unarchive:
+    src: /tmp/beszel-agent/beszel-agent.tar.gz
+    dest: /tmp/beszel-agent
+    remote_src: true
+    include:
+      - beszel-agent
+  when: not beszel_agent_bin_stat.stat.exists
+
+- name: Install beszel-agent binary
+  ansible.builtin.copy:
+    src: /tmp/beszel-agent/beszel-agent
+    dest: "{{ beszel_agent_bin }}"
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0755"
+  when: not beszel_agent_bin_stat.stat.exists
+  notify: Restart beszel-agent
+
+- name: Clean up temporary beszel-agent download directory
+  ansible.builtin.file:
+    path: /tmp/beszel-agent
+    state: absent
+  when: not beszel_agent_bin_stat.stat.exists

@@ -1,0 +1,6 @@
+- name: Ensure beszel-agent service is enabled and running
+  ansible.builtin.systemd:
+    name: beszel-agent
+    daemon_reload: true
+    enabled: true
+    state: started

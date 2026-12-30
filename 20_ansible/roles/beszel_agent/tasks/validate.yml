@@ -1,0 +1,11 @@
+- name: Verify beszel-agent service is active
+  ansible.builtin.systemd:
+    name: beszel-agent
+  register: beszel_agent_status
+  failed_when: beszel_agent_status.status.ActiveState != "active"
+
+- name: Verify Beszel Hub is reachable from agent
+  ansible.builtin.uri:
+    url: "{{ beszel_hub_url }}/"
+    status_code: [200, 302]
+    timeout: 15

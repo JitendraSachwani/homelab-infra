@@ -9,3 +9,15 @@
     url: "http://127.0.0.1:{{ victorialogs_port }}/health"
     status_code: 200
     timeout: 15
+
+- name: Verify Beszel Hub port is listening
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: "{{ beszel_port }}"
+    timeout: 30
+
+- name: Verify Beszel Hub HTTP endpoint responds
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ beszel_port }}/"
+    status_code: [200, 302]
+    timeout: 15

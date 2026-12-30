@@ -4,3 +4,8 @@ observability_root: /opt/observability
 victorialogs_image: victoriametrics/victoria-logs:latest
 victorialogs_port: 9428
 victorialogs_retention: "30d"
+
+# Beszel Hub
+beszel_image: henrygd/beszel:latest
+beszel_port: 8090
+beszel_app_url: "http://{{ ansible_host }}:{{ beszel_port }}"

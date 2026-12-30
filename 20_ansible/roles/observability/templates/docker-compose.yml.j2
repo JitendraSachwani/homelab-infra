@@ -10,3 +10,14 @@ services:
       - "-retentionPeriod={{ victorialogs_retention }}"
     volumes:
       - ./victorialogs_data:/victoria-logs-data
+
+  beszel:
+    image: {{ beszel_image }}
+    container_name: beszel
+    restart: unless-stopped
+    ports:
+      - "{{ beszel_port }}:{{ beszel_port }}"
+    environment:
+      - APP_URL={{ beszel_app_url }}
+    volumes:
+      - ./beszel_data:/beszel_data

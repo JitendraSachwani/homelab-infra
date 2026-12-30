@@ -1,0 +1,17 @@
+[Unit]
+Description=Beszel Agent
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User={{ beszel_agent_user }}
+Group={{ beszel_agent_group }}
+EnvironmentFile={{ beszel_agent_env_file }}
+ExecStart={{ beszel_agent_bin }}
+Restart=on-failure
+RestartSec=5
+KeyringMode=private
+
+[Install]
+WantedBy=multi-user.target

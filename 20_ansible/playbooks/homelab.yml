@@ -133,11 +133,12 @@
 # ---------------------------------------------------------------
 # ####################  KEEP THIS PLAY LAST  ####################
 #
-# Log Shipping (Vector -> VictoriaLogs)
-# Docker and VictoriaLogs need to be before Vector
+# Observability Agents (Vector -> VictoriaLogs, Beszel -> Hub)
+# Docker, VictoriaLogs, and Beszel Hub need to be before agents
 # ---------------------------------------------------------------
-- name: Configure Vector Log Shippers
+- name: Configure Observability Agents
   hosts: all:!cloud_gateway:!nas:!market_diaries_storage:!market_diaries_renderer
   become: true
   roles:
     - vector_agent
+    - beszel_agent

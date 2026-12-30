@@ -8,3 +8,4 @@
   loop:
     - "{{ observability_root }}"
     - "{{ observability_root }}/victorialogs_data"
+    - "{{ observability_root }}/beszel_data"
