@@ -53,53 +53,55 @@
     mode: "0644"
   notify: Restart pihole-FTL
 
-- name: Check if PiHole versions file exists
+- name: Check if PiHole binary exists
   ansible.builtin.stat:
-    path: /etc/pihole/versions
-  register: versions_file_stat
+    path: /usr/local/bin/pihole
+  register: pihole_binary_stat
 
-- name: Extract installed PiHole version
-  ansible.builtin.command: "grep '^CORE_VERSION=' /etc/pihole/versions"
-  register: core_version
-  when: versions_file_stat.stat.exists
-  changed_when: false
+- name: Download PiHole installer
+  ansible.builtin.get_url:
+    url: https://install.pi-hole.net
+    dest: /tmp/pihole-install.sh
+    mode: "0755"
+    force: true
+  when: not pihole_binary_stat.stat.exists
 
-- name: Set facts for PiHole version
-  ansible.builtin.set_fact:
-    pihole_version_installed: "{{ core_version.stdout.split('=')[1][1:] }}"
-  when: versions_file_stat.stat.exists
-
-- name: Set default PiHole version
-  ansible.builtin.set_fact:
-    pihole_version_installed: "0.0.0"
-  when: not versions_file_stat.stat.exists
-
-- name: Display PiHole version
-  ansible.builtin.debug:
-    msg: "CORE_VERSION is {{ pihole_version_installed }}"
-
-- name: Download PiHole
-  ansible.builtin.unarchive:
-    src: https://github.com/pi-hole/pi-hole/archive/refs/tags/v{{ pihole_version }}.zip
-    dest: /tmp
-    remote_src: true
-  when: pihole_version != pihole_version_installed
-
-- name: Install PiHole
-  ansible.builtin.shell: |
-    {% if ansible_os_family == "RedHat" %}
-    export PIHOLE_SKIP_OS_CHECK=true
-    {% endif %}
-    bash /tmp/pi-hole-{{ pihole_version }}/automated\ install/basic-install.sh --unattended
-    rm -rf /tmp/*{{ pihole_version }}*
+- name: Install PiHole (latest)
+  ansible.builtin.command: bash /tmp/pihole-install.sh --unattended
+  environment: "{{ {'PIHOLE_SKIP_OS_CHECK': 'true'} if ansible_os_family == 'RedHat' else {} }}"
   register: process_status
-  changed_when: false
-  when: pihole_version != pihole_version_installed
+  changed_when: true
+  when: not pihole_binary_stat.stat.exists
+
+- name: Remove temporary PiHole installer
+  ansible.builtin.file:
+    path: /tmp/pihole-install.sh
+    state: absent
+  when: not pihole_binary_stat.stat.exists
 
 - name: Display installation process
   ansible.builtin.debug:
     var: process_status.stdout_lines
-  when: pihole_version != pihole_version_installed
+  when:
+    - not pihole_binary_stat.stat.exists
+    - process_status.stdout_lines is defined
+
+- name: Update PiHole to latest
+  ansible.builtin.command: pihole -up
+  environment: "{{ {'PIHOLE_SKIP_OS_CHECK': 'true'} if ansible_os_family == 'RedHat' else {} }}"
+  register: pihole_update_status
+  changed_when: "'Everything is up to date!' not in pihole_update_status.stdout"
+  when:
+    - pihole_binary_stat.stat.exists
+    - pihole_upgrade | bool
+
+- name: Display PiHole update process
+  ansible.builtin.debug:
+    var: pihole_update_status.stdout_lines
+  when:
+    - pihole_binary_stat.stat.exists
+    - pihole_upgrade | bool
+    - pihole_update_status.stdout_lines is defined
 
 - name: Add user to group pihole
   ansible.builtin.user:

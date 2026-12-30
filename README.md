@@ -72,3 +72,4 @@ Infrastructure-as-Code for bootstrapping and managing my ODROID H4 homelab (Prox
 ## TODO
 
 - [ ] Move Plane (`prod-proj-mgmt-01`, `60001`) from `10.0.6.0/16` to `10.0.4.0/16` (final role/VM name TBD) and migrate VMID to `40001` via Proxmox `vzdump` → `qmrestore` → `terraform state rm` + `import` to avoid data loss.
+- [ ] Check Pi-hole blocklist `https://urlhaus.abuse.ch/downloads/hostfile/` (returned HTTP `410` during gravity update; sourced via Firebog's `pihole_updatelists_blocklists_url`).

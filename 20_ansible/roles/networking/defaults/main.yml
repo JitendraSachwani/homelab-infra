@@ -1,7 +1,7 @@
 docker_data_root: /opt/docker
 
 # Pi-hole
-pihole_version: 6.3 # https://github.com/pi-hole/pi-hole/releases
+pihole_upgrade: true
 
 pihole_vip_ipv4: "10.0.1.53/16" # Floating (virtual) IPv4 for the failover between Pi-hole nodes. You should use it as a target in your DNS settings.
 enable_ipv6_support: false
