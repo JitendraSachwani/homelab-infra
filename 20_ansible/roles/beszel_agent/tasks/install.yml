@@ -59,8 +59,6 @@
     src: /tmp/beszel-agent/beszel-agent.tar.gz
     dest: /tmp/beszel-agent
     remote_src: true
-    include:
-      - beszel-agent
   when: not beszel_agent_bin_stat.stat.exists
 
 - name: Install beszel-agent binary
