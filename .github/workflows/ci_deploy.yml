@@ -12,12 +12,21 @@ jobs:
     if: github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: [self-hosted, linux, prod]
 
+    concurrency:
+      group: terraform-plugin-cache
+      cancel-in-progress: false
+
+    env:
+      TF_PLUGIN_CACHE_DIR: /home/ci-runner/.terraform.d/plugin-cache
+
     steps:
       - uses: actions/checkout@v6
 
       - name: Terraform init
         working-directory: 10_terraform/envs/prod
-        run: terraform init -backend=false
+        run: |
+          mkdir -p "$TF_PLUGIN_CACHE_DIR"
+          terraform init -backend=false
 
       - name: Terraform fmt
         working-directory: 10_terraform/envs/prod
